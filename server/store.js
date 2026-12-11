@@ -1,8 +1,8 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { DATA_DIR } from './paths.js'
 
-const DATA_DIR = path.join(import.meta.dirname, 'data')
 const DB_FILE = path.join(DATA_DIR, 'servers.json')
 const SECRET_FILE = path.join(DATA_DIR, '.secret')
 

@@ -1,0 +1,29 @@
+{
+  "name": "ourjia-paas-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OURJIA PAAS 桌面客户端：通过 SSH 进行服务器运维",
+  "author": "OURJIA",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "dependencies": {},
+  "scripts": {
+    "icon": "node build/make-icon.mjs",
+    "prepare-app": "node build/prepare-app.mjs",
+    "installer": "node build/build-installer.mjs",
+    "dist": "npm --prefix ../web run build && node build/make-icon.mjs && node build/prepare-app.mjs && node build/build-installer.mjs",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "cc.ourjia.paas",
+    "productName": "OURJIA PAAS",
+    "copyright": "Copyright © 2026 OURJIA",
+    "directories": {
+      "output": "release"
+    }
+  }
+}

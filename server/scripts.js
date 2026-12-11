@@ -2,13 +2,13 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { decrypt, encrypt } from './store.js'
+import { DATA_DIR } from './paths.js'
 import { findApp } from './apps.js'
 import { appendLog, updateStep, setJobState } from './jobs.js'
 import { runStep } from './step-runner.js'
 import { sftpUpload } from './ssh.js'
 import { formatBytes, readUpload, removeUpload } from './uploads.js'
 
-const DATA_DIR = path.join(import.meta.dirname, 'data')
 const SCRIPTS_FILE = path.join(DATA_DIR, 'scripts.json')
 
 const ENV_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/

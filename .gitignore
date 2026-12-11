@@ -7,3 +7,6 @@ server/data/
 # 本地临时产物与服务器凭据（含密钥/口令，绝不能提交）
 .temp/
 hosts/
+
+# 桌面版构建产物（安装包很大，按需本地生成）
+desktop/release/

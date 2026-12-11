@@ -5,8 +5,8 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { Transform } from 'node:stream'
+import { DATA_DIR } from './paths.js'
 
-const DATA_DIR = path.join(import.meta.dirname, 'data')
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads')
 
 const TOKEN_RE = /^[a-f0-9]{24}$/

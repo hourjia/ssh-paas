@@ -2,8 +2,8 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { decrypt, encrypt } from './store.js'
+import { DATA_DIR } from './paths.js'
 
-const DATA_DIR = path.join(import.meta.dirname, 'data')
 const APPS_FILE = path.join(DATA_DIR, 'apps.json')
 
 const DOMAIN_RE = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i

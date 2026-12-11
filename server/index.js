@@ -2,6 +2,7 @@ import express from 'express'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { encrypt, decrypt, getServers, saveServers, findServer, publicServer } from './store.js'
 import { connectSSH, probeServer, generateKeyPair, installPublicKey, execScript } from './ssh.js'
 import { defaultConfig, normalizeConfig, resolveTraefikImage, configHash } from './config.js'
@@ -29,6 +30,7 @@ import {
 import { saveUploadStream } from './uploads.js'
 import { buildBackup, previewImport, applyImport } from './appbackup.js'
 import { buildFullBackup, previewFullImport, applyFullImport } from './backup.js'
+import { WEB_DIST_DIR } from './paths.js'
 
 const PORT = Number(process.env.PORT) || 8787
 // 默认只监听回环地址：本程序没有登录鉴权，能连上它就能操作所有已纳管的服务器，
@@ -719,7 +721,7 @@ app.use('/api', (_req, res) => {
 })
 
 // 生产模式：托管前端构建产物
-const distDir = path.join(import.meta.dirname, '..', 'web', 'dist')
+const distDir = WEB_DIST_DIR
 if (fs.existsSync(distDir)) {
   app.use(express.static(distDir))
   app.use((req, res, next) => {
@@ -730,17 +732,36 @@ if (fs.existsSync(distDir)) {
   })
 }
 
-const server = app.listen(PORT, HOST, () => {
-  markInterrupted()
-  // 打印真实绑定地址，避免把「监听 0.0.0.0」误读成「只有本机能访问」
-  const addr = server.address()
-  const shown =
-    addr && typeof addr === 'object'
-      ? `${addr.family === 'IPv6' ? `[${addr.address}]` : addr.address}:${addr.port}`
-      : `${HOST}:${PORT}`
-  console.log(`[ourjia-paas] server listening on http://${shown}`)
-  if (!LOOPBACK_HOSTS.has(HOST)) {
-    console.warn(`[ourjia-paas] 警告：监听在非回环地址 ${HOST}，本程序没有登录鉴权，任何能访问该端口的人都能操作全部已纳管服务器`)
-    console.warn('[ourjia-paas] 脚本管理、APP 环境变量等接口仍只接受本机来源，远程使用这些功能请改走 SSH 隧道或 Tailscale')
-  }
-})
+// 桌面版（Electron）直接调用：port 传 0 由系统分配空闲端口，避免和已占用端口冲突
+export function startServer({ port = PORT, host = HOST } = {}) {
+  return new Promise((resolve, reject) => {
+    const server = app.listen(port, host)
+    server.once('error', reject)
+    server.once('listening', () => {
+      markInterrupted()
+      const addr = server.address()
+      const actualPort = addr && typeof addr === 'object' ? addr.port : port
+      // 打印真实绑定地址，避免把「监听 0.0.0.0」误读成「只有本机能访问」
+      const shown =
+        addr && typeof addr === 'object'
+          ? `${addr.family === 'IPv6' ? `[${addr.address}]` : addr.address}:${addr.port}`
+          : `${host}:${port}`
+      console.log(`[ourjia-paas] server listening on http://${shown}`)
+      if (!LOOPBACK_HOSTS.has(host)) {
+        console.warn(`[ourjia-paas] 警告：监听在非回环地址 ${host}，本程序没有登录鉴权，任何能访问该端口的人都能操作全部已纳管服务器`)
+        console.warn('[ourjia-paas] 脚本管理、APP 环境变量等接口仍只接受本机来源，远程使用这些功能请改走 SSH 隧道或 Tailscale')
+      }
+      resolve({ server, port: actualPort, host })
+    })
+  })
+}
+
+// 直接 `node index.js` 时自动启动；被 Electron import 时交给调用方控制
+const isEntrypoint =
+  Boolean(process.argv[1]) && pathToFileURL(process.argv[1]).href === import.meta.url
+if (isEntrypoint) {
+  startServer().catch((err) => {
+    console.error('[ourjia-paas] 启动失败：', err?.message || err)
+    process.exit(1)
+  })
+}

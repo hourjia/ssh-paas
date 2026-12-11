@@ -1,3 +1,7 @@
 # 远端脚本通过 SSH 直接交给 bash 执行，必须保持 LF，避免 Windows 检出后带 CRLF
 *.sh text eol=lf
 .gitattributes text eol=lf
+
+# Windows 批处理必须是 CRLF，否则 cmd 解析异常
+*.cmd text eol=crlf
+*.bat text eol=crlf
