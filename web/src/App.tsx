@@ -243,7 +243,13 @@ export default function App() {
       </div>
 
       <AddServerModal open={addOpen} onClose={() => setAddOpen(false)} onSubmit={handleAdd} />
-      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} settings={settings} onChange={setSettings} />
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        settings={settings}
+        onChange={setSettings}
+        onToast={toast}
+      />
       <Toasts items={toasts} />
     </>
   )

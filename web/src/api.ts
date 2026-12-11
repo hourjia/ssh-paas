@@ -7,6 +7,8 @@ import type {
   CheckReport,
   CreateAppPayload,
   EnvEntry,
+  FullBackupFile,
+  FullImportPreview,
   JobSnapshot,
   ServerConfig,
   ServerRecord,
@@ -98,6 +100,21 @@ export function importAppsBackup(data: unknown, dryRun: boolean) {
     skipped?: number
     failed?: string[]
   }>('/api/apps/import', {
+    method: 'POST',
+    body: JSON.stringify({ data, dryRun }),
+  })
+}
+
+export function exportFullBackup() {
+  return request<FullBackupFile>('/api/backup/export')
+}
+
+export function importFullBackup(data: unknown, dryRun: boolean) {
+  return request<{
+    preview?: FullImportPreview
+    created?: { servers: unknown[]; apps: unknown[]; scripts: unknown[] }
+    failed?: string[]
+  }>('/api/backup/import', {
     method: 'POST',
     body: JSON.stringify({ data, dryRun }),
   })

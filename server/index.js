@@ -28,6 +28,7 @@ import {
 } from './scripts.js'
 import { saveUploadStream } from './uploads.js'
 import { buildBackup, previewImport, applyImport } from './appbackup.js'
+import { buildFullBackup, previewFullImport, applyFullImport } from './backup.js'
 
 const PORT = Number(process.env.PORT) || 8787
 // 默认只监听回环地址：本程序没有登录鉴权，能连上它就能操作所有已纳管的服务器，
@@ -38,8 +39,8 @@ const LOOPBACK_HOSTS = new Set(['127.0.0.1', '::1', 'localhost'])
 const now = () => new Date().toISOString()
 
 const app = express()
-// 导入应用配置文件可能带大量环境变量，默认 100kb 不够用
-app.use(express.json({ limit: '2mb' }))
+// 导入应用配置文件可能带大量环境变量，默认 100kb 不够用；完整备份还包含脚本正文（单个上限 256KB）
+app.use(express.json({ limit: '16mb' }))
 
 function badRequest(message) {
   const err = new Error(message)
@@ -399,6 +400,28 @@ app.post('/api/apps/import', wrap((req, res) => {
     skipped: result.skipped,
     failed: result.failed,
   })
+}))
+
+// 完整备份：服务器（含 SSH 凭据）+ 应用 + 脚本一次性导出，换机器导入后即可直接使用
+app.get('/api/backup/export', wrap((req, res) => {
+  requireLocal(req)
+  const backup = buildFullBackup()
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="ourjia-paas-full-${new Date().toISOString().slice(0, 10)}.json"`,
+  )
+  res.json(backup)
+}))
+
+// 完整恢复：dryRun=true 返回逐条预览，不做任何写入
+app.post('/api/backup/import', wrap((req, res) => {
+  requireLocal(req)
+  const data = req.body?.data
+  if (req.body?.dryRun === true) {
+    res.json({ preview: previewFullImport(data) })
+    return
+  }
+  res.json(applyFullImport(data))
 }))
 
 app.get('/api/apps/:id/env', wrap((req, res) => {

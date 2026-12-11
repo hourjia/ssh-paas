@@ -289,6 +289,35 @@ export interface AppImportPreview {
   summary: { create: number; skip: number; error: number }
 }
 
+// 完整备份：服务器（含凭据）、应用、脚本一次性带走
+export interface FullBackupFile {
+  format: string
+  version: number
+  exportedAt: string
+  warning?: string
+  counts: { servers: number; apps: number; scripts: number }
+  warnings?: string[]
+  servers: unknown[]
+  apps: unknown[]
+  scripts: unknown[]
+}
+
+export interface FullImportItem {
+  name: string
+  label?: string
+  action: 'create' | 'skip' | 'reuse' | 'error'
+  reason?: string
+}
+
+export interface FullImportPreview {
+  exportedAt: string | null
+  warnings: string[]
+  servers: FullImportItem[]
+  apps: FullImportItem[]
+  scripts: FullImportItem[]
+  summary: Record<'servers' | 'apps' | 'scripts', { create: number; skip: number; reuse: number; error: number }>
+}
+
 export interface UpdateAppPayload {
   name?: string
   image?: string
