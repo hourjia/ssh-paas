@@ -3,3 +3,7 @@ dist/
 server/data/
 *.log
 .DS_Store
+
+# 本地临时产物与服务器凭据（含密钥/口令，绝不能提交）
+.temp/
+hosts/

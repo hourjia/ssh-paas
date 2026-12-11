@@ -2,6 +2,12 @@
   "name": "ourjia-paas",
   "private": true,
   "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "volta": {
+    "node": "24.22.2"
+  },
   "scripts": {
     "dev:web": "npm --prefix web run dev",
     "dev:server": "npm --prefix server run dev",
