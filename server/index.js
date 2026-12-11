@@ -30,7 +30,7 @@ import {
 import { saveUploadStream } from './uploads.js'
 import { buildBackup, previewImport, applyImport } from './appbackup.js'
 import { buildFullBackup, previewFullImport, applyFullImport } from './backup.js'
-import { WEB_DIST_DIR } from './paths.js'
+import { WEB_DIST_DIR, DATA_DIR, RUNTIME_FILE } from './paths.js'
 
 const PORT = Number(process.env.PORT) || 8787
 // 默认只监听回环地址：本程序没有登录鉴权，能连上它就能操作所有已纳管的服务器，
@@ -732,6 +732,36 @@ if (fs.existsSync(distDir)) {
   })
 }
 
+// 运行时信息：端口是动态分配的（桌面版尤其如此），本机的自动化程序需要知道往哪里发请求。
+// 只写自己的信息，退出时只删自己的那条，避免误删另一个实例的文件。
+function writeRuntimeInfo(port, host) {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true })
+    const info = {
+      pid: process.pid,
+      host,
+      port,
+      baseUrl: `http://${host}:${port}`,
+      startedAt: new Date().toISOString(),
+      dataDir: DATA_DIR,
+      app: 'ourjia-paas',
+      runtime: process.versions.electron ? 'electron' : 'node',
+    }
+    fs.writeFileSync(RUNTIME_FILE, `${JSON.stringify(info, null, 2)}\n`, { mode: 0o600 })
+  } catch (err) {
+    console.warn(`[ourjia-paas] 写入 runtime.json 失败：${err.message}`)
+  }
+}
+
+function removeRuntimeInfo() {
+  try {
+    const info = JSON.parse(fs.readFileSync(RUNTIME_FILE, 'utf8'))
+    if (info?.pid === process.pid) fs.rmSync(RUNTIME_FILE, { force: true })
+  } catch {
+    /* 文件不存在或不是自己的，忽略 */
+  }
+}
+
 // 桌面版（Electron）直接调用：port 传 0 由系统分配空闲端口，避免和已占用端口冲突
 export function startServer({ port = PORT, host = HOST } = {}) {
   return new Promise((resolve, reject) => {
@@ -741,6 +771,8 @@ export function startServer({ port = PORT, host = HOST } = {}) {
       markInterrupted()
       const addr = server.address()
       const actualPort = addr && typeof addr === 'object' ? addr.port : port
+      writeRuntimeInfo(actualPort, host)
+      server.once('close', removeRuntimeInfo)
       // 打印真实绑定地址，避免把「监听 0.0.0.0」误读成「只有本机能访问」
       const shown =
         addr && typeof addr === 'object'

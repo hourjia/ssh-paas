@@ -18,8 +18,20 @@ process.env.HOST = '127.0.0.1'
 async function main() {
   const entry = path.join(APP_ROOT, 'server', 'index.js')
   const mod = await import(pathToFileURL(entry).href)
-  const { port } = await mod.startServer({ port: 0, host: '127.0.0.1' })
-  const url = `http://127.0.0.1:${port}`
+  // 与 GUI 版一致：OURJIA_PORT 可固定端口，被占用则退回随机端口
+  const preferred = Number(process.env.OURJIA_PORT) || 0
+  let handle
+  try {
+    handle = await mod.startServer({ port: preferred, host: '127.0.0.1' })
+  } catch (err) {
+    if (preferred && err && err.code === 'EADDRINUSE') {
+      console.warn(`端口 ${preferred} 已被占用，改用随机端口`)
+      handle = await mod.startServer({ port: 0, host: '127.0.0.1' })
+    } else {
+      throw err
+    }
+  }
+  const url = `http://127.0.0.1:${handle.port}`
 
   console.log('')
   console.log('  OURJIA PAAS 已启动（浏览器模式）')

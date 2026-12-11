@@ -9,3 +9,6 @@ export const DATA_DIR = process.env.OURJIA_DATA_DIR
 export const WEB_DIST_DIR = process.env.OURJIA_WEB_DIST
   ? path.resolve(process.env.OURJIA_WEB_DIST)
   : path.join(import.meta.dirname, '..', 'web', 'dist')
+
+// 运行时信息（监听端口等）写在数据目录，供本机的自动化程序 / MCP 客户端发现后端
+export const RUNTIME_FILE = path.join(DATA_DIR, 'runtime.json')

@@ -32,8 +32,20 @@ async function startBackend() {
   process.env.HOST = '127.0.0.1'
 
   const mod = await import(pathToFileURL(resolveServerEntry()).href)
-  // port: 0 => 由系统分配空闲端口，避免和别的程序抢 8787
-  serverHandle = await mod.startServer({ port: 0, host: '127.0.0.1' })
+  // 默认 port: 0 => 系统分配空闲端口，避免和别的程序抢 8787。
+  // OURJIA_PORT 可指定固定端口，方便本机自动化程序直接访问；被占用时自动退回随机端口，
+  // 真实端口始终以数据目录下的 runtime.json 为准。
+  const preferred = Number(process.env.OURJIA_PORT) || 0
+  try {
+    serverHandle = await mod.startServer({ port: preferred, host: '127.0.0.1' })
+  } catch (err) {
+    if (preferred && err && err.code === 'EADDRINUSE') {
+      console.warn(`[ourjia-paas] 端口 ${preferred} 已被占用，改用随机端口`)
+      serverHandle = await mod.startServer({ port: 0, host: '127.0.0.1' })
+    } else {
+      throw err
+    }
+  }
   return serverHandle.port
 }
 

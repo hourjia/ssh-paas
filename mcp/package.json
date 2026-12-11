@@ -1,0 +1,13 @@
+{
+  "name": "ourjia-paas-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OURJIA PAAS 的 MCP 服务端：把平台的本机 HTTP 接口暴露成 LLM 可调用的工具",
+  "type": "module",
+  "bin": {
+    "ourjia-paas-mcp": "index.js"
+  },
+  "scripts": {
+    "start": "node index.js"
+  }
+}

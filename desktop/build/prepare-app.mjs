@@ -50,6 +50,7 @@ fs.mkdirSync(appDir, { recursive: true })
 fs.copyFileSync(path.join(DESKTOP_DIR, 'main.js'), path.join(appDir, 'main.js'))
 fs.copyFileSync(path.join(DESKTOP_DIR, 'compat', 'browser-host.js'), path.join(appDir, 'browser-host.js'))
 fs.copyFileSync(path.join(DESKTOP_DIR, 'compat', 'compat.cmd'), path.join(OUT, 'compat.cmd'))
+fs.copyFileSync(path.join(DESKTOP_DIR, 'compat', 'mcp.cmd'), path.join(OUT, 'mcp.cmd'))
 
 // 应用内的 package.json：Electron 用它决定入口与产品名
 fs.writeFileSync(
@@ -95,6 +96,13 @@ log('后端与依赖已就位')
 copyDir(path.join(ROOT, 'web', 'dist'), path.join(appDir, 'web', 'dist'))
 log('前端产物已就位')
 
+// MCP 服务端：装好的机器也要能当 MCP 服务用，不需要仓库或额外 Node
+copyDir(path.join(ROOT, 'mcp'), path.join(appDir, 'mcp'), (src) => {
+  const rel = path.relative(path.join(ROOT, 'mcp'), src)
+  return !rel.endsWith('.md')
+})
+log('MCP 服务端已就位')
+
 // 窗口图标（BrowserWindow 用 resources/app/build/icon.ico）
 const imgDir = path.join(appDir, 'build')
 fs.mkdirSync(imgDir, { recursive: true })
@@ -134,8 +142,12 @@ if (fs.existsSync(rcedit)) {
 const required = [
   path.join(OUT, EXE_NAME),
   path.join(OUT, 'compat.cmd'),
+  path.join(OUT, 'mcp.cmd'),
   path.join(appDir, 'main.js'),
   path.join(appDir, 'browser-host.js'),
+  path.join(appDir, 'mcp', 'index.js'),
+  path.join(appDir, 'mcp', 'tools.js'),
+  path.join(appDir, 'mcp', 'client.js'),
   path.join(appDir, 'package.json'),
   path.join(appDir, 'server', 'index.js'),
   path.join(appDir, 'server', 'paths.js'),
